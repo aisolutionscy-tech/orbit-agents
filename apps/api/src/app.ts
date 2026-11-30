@@ -29,8 +29,10 @@ export function createApp(port: number, authenticate: AuthGuard = denyAccess) {
       "Content-Security-Policy",
       "default-src 'none'; frame-ancestors 'none'",
     );
+    const host = request.headers.host;
     if (
-      request.headers.host !== `127.0.0.1:${port}` ||
+      (host !== `127.0.0.1:${port}` &&
+        !(port === 80 && host === "127.0.0.1")) ||
       request.headers["x-forwarded-host"]
     ) {
       return reply

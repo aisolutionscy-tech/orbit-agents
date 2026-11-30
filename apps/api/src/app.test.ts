@@ -58,6 +58,20 @@ describe("API boundary", () => {
     },
   );
 
+  it("accepts a portless loopback Host only on the HTTP default port", async () => {
+    const defaultPort = createApp(80);
+    const otherPort = createApp(3000);
+    const headers = { host: "127.0.0.1" };
+    expect(
+      (await defaultPort.inject({ url: "/health", headers })).statusCode,
+    ).toBe(200);
+    expect(
+      (await otherPort.inject({ url: "/health", headers })).statusCode,
+    ).toBe(403);
+    await defaultPort.close();
+    await otherPort.close();
+  });
+
   it("rejects forwarded hosts and uses a typed not-found response", async () => {
     const app = createApp(3000);
     expect(

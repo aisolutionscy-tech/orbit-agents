@@ -68,7 +68,7 @@ pnpm exec playwright install --with-deps chromium
 pnpm test:e2e
 ```
 
-The API also runs with `pnpm --filter @orbit/api start`; `PORT` can select its port, but the development proxy uses port 3000. Binding is fixed to IPv4 loopback, and the API accepts only the exact `127.0.0.1:<port>` Host. `/health` is unauthenticated and returns only liveness and version. `/api/v1/capabilities` returns a typed 401 by default: production has no authentication implementation or bypass. Tests inject an in-memory principal into the app factory or mock the browser response; neither is exposed by startup. The fake provider makes no network requests and all provider connections are demo/unavailable. Do not deploy this scaffold as a production service; local sessions, CSRF and the remaining security controls are future work.
+The API also runs with `pnpm --filter @orbit/api start`; `PORT` can select its port, but the development proxy uses port 3000. Binding is fixed to IPv4 loopback, and the API accepts only the exact `127.0.0.1:<port>` Host (or `127.0.0.1` for the HTTP default port 80). `/health` is unauthenticated and returns only liveness and version. `/api/v1/capabilities` returns a typed 401 by default: production has no authentication implementation or bypass. Tests inject an in-memory principal into the app factory or mock the browser response; neither is exposed by startup. The fake provider makes no network requests and all provider connections are demo/unavailable. Do not deploy this scaffold as a production service; local sessions, CSRF and the remaining security controls are future work.
 
 ## Important API note
 
