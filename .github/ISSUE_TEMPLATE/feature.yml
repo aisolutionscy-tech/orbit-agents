@@ -1,0 +1,30 @@
+name: Feature task
+description: Propose a focused implementation task
+title: "[TASK] "
+labels: []
+body:
+  - type: input
+    id: task
+    attributes:
+      label: Task ID
+      placeholder: BE-01A
+    validations:
+      required: true
+  - type: textarea
+    id: objective
+    attributes:
+      label: Objective
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+    validations:
+      required: true
+  - type: textarea
+    id: tests
+    attributes:
+      label: Required tests
+    validations:
+      required: true
