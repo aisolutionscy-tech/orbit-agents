@@ -31,6 +31,12 @@ function pendingRow(register: string, id: string): boolean {
   return cells?.[3] === "Proposed" && cells[4] === "Pending";
 }
 
+function declaresAcceptance(record: string): boolean {
+  return /(?:\*\*)?(?:acceptance\s+decision|decision|status)(?:\*\*)?:\s*(?:\*\*)?\s*`?(?:\[[xX]\]\s*)?accepted\b/i.test(
+    record,
+  );
+}
+
 describe("ARCH-01A human decision records", () => {
   it.each(["001", "002", "003", "004"])(
     "records complete, attributable ADR-%s sign-off without claiming verification",
@@ -67,6 +73,23 @@ describe("ARCH-01A human decision records", () => {
     }
   });
 
+  it("detects accepted status and checked acceptance boxes in separate records", () => {
+    expect(declaresAcceptance("**decision:** Accepted as recommended")).toBe(
+      true,
+    );
+    expect(declaresAcceptance("**decision:** [x] Accepted")).toBe(true);
+    expect(
+      declaresAcceptance(
+        "**Acceptance decision:** `[x] Accepted  [ ] Rejected  [ ] Superseded`",
+      ),
+    ).toBe(true);
+    expect(
+      declaresAcceptance(
+        "**Acceptance decision:** `[ ] Accepted  [ ] Rejected  [ ] Superseded`",
+      ),
+    ).toBe(false);
+  });
+
   it.each(["005", "006", "007", "008"])(
     "keeps ADR-%s pending in the register and unsigned templates",
     (id) => {
@@ -100,9 +123,9 @@ describe("ARCH-01A human decision records", () => {
       for (const file of readdirSync("docs/adr").filter((name) =>
         new RegExp(`^ADR-${id}(?:[.-]|$)`, "i").test(name),
       )) {
-        expect(readFileSync(`docs/adr/${file}`, "utf8")).not.toMatch(
-          /(?:\*\*)?(?:decision|status)(?:\*\*)?:\s*(?:\*\*)?\s*`?accepted\b/i,
-        );
+        expect(
+          declaresAcceptance(readFileSync(`docs/adr/${file}`, "utf8")),
+        ).toBe(false);
       }
     },
   );
