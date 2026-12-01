@@ -1,0 +1,45 @@
+.layout {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 2rem;
+}
+
+header {
+  border-bottom: 1px solid #aeb8c6;
+}
+
+.brand {
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1.5rem 0;
+}
+
+button {
+  padding: 0.7rem 1rem;
+  border: 1px solid #4b5563;
+  border-radius: 0.3rem;
+  background: white;
+  color: #172033;
+  font: inherit;
+  cursor: pointer;
+}
+
+button[aria-current="page"] {
+  background: #172033;
+  color: white;
+}
+
+button:focus-visible {
+  outline: 3px solid #245cbe;
+  outline-offset: 3px;
+}
+
+main {
+  padding: 1rem 0;
+}

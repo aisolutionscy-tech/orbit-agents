@@ -1,0 +1,14 @@
+{
+  "name": "@orbit/api",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "start": "tsx src/server.ts",
+    "build": "esbuild src/server.ts --bundle --platform=node --format=esm --target=node24 --external:fastify --outfile=dist/server.mjs"
+  },
+  "dependencies": {
+    "@orbit/contracts": "workspace:*",
+    "fastify": "5.12.8"
+  }
+}
