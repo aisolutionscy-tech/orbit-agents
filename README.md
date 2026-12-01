@@ -6,24 +6,24 @@ The system is designed around explicit work orders, role-based permissions, vers
 
 ## Current status
 
-**Foundation / pre-alpha.** A reversible TypeScript demo scaffold is available alongside the approved behavioral baseline, architecture decision package, UI prototype and implementation backlog. ADR-001 through ADR-008 remain pending human approval; this scaffold does not constitute a stack decision or a working multi-agent platform.
+**Foundation / pre-alpha.** A reversible TypeScript demo scaffold is available alongside the approved behavioral baseline, architecture decision package, UI prototype and implementation backlog. The owner accepted [ADR-001–004](docs/adr/README.md) and the deployment selection; their records take effect when merged. ADR-005–008 and the first provider remain unresolved. This scaffold is not a working multi-agent platform, and BE-01 remains blocked until the complete ARCH-01 sign-off.
 
 Nothing in this repository should be represented as a working multi-agent platform until the corresponding acceptance tests pass.
 
-## Planned stack
+## Selected stack
 
-The owners are proposing a single-language TypeScript stack:
+The owner accepted a single-language TypeScript stack, superseding the original Python proposal:
 
-- Node.js Active LTS and TypeScript strict mode
+- Node.js 24 and TypeScript strict mode
 - Fastify API
 - React, TypeScript and Vite frontend
 - SQLite with WAL and foreign keys
 - Drizzle ORM and Drizzle Kit
 - Zod contracts
 - Vitest and Playwright
-- Docker Compose for local deployment
+- Local browser application and API on the same IPv4 loopback origin
 
-This replaces the provisional Python/FastAPI proposal in the original handoff only after ADR-001 is explicitly accepted by the maintainers.
+Windows 11 and Ubuntu 24.04 LTS are the M1 development/test targets; macOS packaging is deferred until the sequential MVP is stable. Persistence, authentication and encryption implementation verification remains outstanding. Container service identities must be authenticated when containers are introduced.
 
 ## Delivery sequence
 

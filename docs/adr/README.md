@@ -1,16 +1,16 @@
 # Architecture Decision Records
 
-The decision package in `docs/reference/ARCH-01_DECISION_PACK.md` contains eight proposed decisions:
+The decision package in `docs/reference/ARCH-01_DECISION_PACK.md` contains eight decisions:
 
-1. Application stack
-2. Local persistence
-3. Local authentication
-4. Credential encryption lifecycle
-5. Artifact storage
-6. Orchestration protocol
-7. Project source imports
-8. Acceptance-test adequacy
+1. [Application stack](ADR-001.md) — accepted; the Python proposal is superseded
+2. [Local persistence](ADR-002.md) — accepted
+3. [Local authentication](ADR-003.md) — accepted
+4. [Credential encryption lifecycle](ADR-004.md) — accepted
+5. Artifact storage — proposed
+6. Orchestration protocol — proposed
+7. Project source imports — proposed
+8. Acceptance-test adequacy — proposed
 
-All remain **Proposed**. Architecture-review approval is not human sign-off.
+ADR-001–004 and deployment were accepted by the owner; these records take effect when merged. ADR-005–008 and the first provider remain unresolved. Architecture-review approval is not human sign-off. BE-01 remains blocked until the complete ARCH-01 sign-off and provider selection.
 
 Each accepted/rejected ADR must record the decision, alternatives, reasoning, approver, GitHub identity, date and referenced source revision/hash. Implementation-time evidence remains separate from decision-time reasoning.

@@ -5,7 +5,8 @@
 **Source SHA-256:** `2e0928b72fd3723d82be02673d5b92013e3e2145418057cf864e6e74341fee08`  
 **Product baseline:** V2.1 approved and frozen.  
 **Architecture review:** Approved.  
-**Formal ADR status:** **PENDING — no ADR is accepted by this document.**  
+**Formal ADR status:** ADR-001–004 accepted by the owner; ADR-005–008 pending. Records take effect on merge.
+
 **Prepared:** 2026-11-20.
 
 > **Authority:** An architecture review approval does not constitute human approval of ADR-001–ADR-008. Mark each ADR accepted only after its designated approver records an explicit decision and supporting evidence. Do not start BE-01 until ARCH-01 sign-off is complete.
@@ -14,10 +15,10 @@
 
 | ADR | Decision topic | Proposal status | Human decision | Approver | Signed date | Evidence |
 |---|---|---|---|---|---|---|
-| ADR-001 | Application stack | Proposed | Pending | — | — | Pending |
-| ADR-002 | Local persistence | Proposed | Pending | — | — | Pending |
-| ADR-003 | Local authentication | Proposed | Pending | — | — | Pending |
-| ADR-004 | Credential encryption lifecycle | Proposed | Pending | — | — | Pending |
+| ADR-001 | Application stack | Python proposal superseded | Accepted as recommended | Minas Eleftheriou (@aisolutionscy-tech) | 2026-12-01 | [ADR-001](../adr/ADR-001.md) |
+| ADR-002 | Local persistence | Adapted to Drizzle Kit | Accepted as recommended | Minas Eleftheriou (@aisolutionscy-tech) | 2026-12-01 | [ADR-002](../adr/ADR-002.md) |
+| ADR-003 | Local authentication | Proposed | Accepted as recommended | Minas Eleftheriou (@aisolutionscy-tech) | 2026-12-01 | [ADR-003](../adr/ADR-003.md) |
+| ADR-004 | Credential encryption lifecycle | Proposed | Accepted as recommended | Minas Eleftheriou (@aisolutionscy-tech) | 2026-12-01 | [ADR-004](../adr/ADR-004.md) |
 | ADR-005 | Artifact storage | Proposed | Pending | — | — | Pending |
 | ADR-006 | Orchestration protocol | Proposed | Pending | — | — | Pending |
 | ADR-007 | ProjectSource imports | Proposed | Pending | — | — | Pending |
@@ -27,9 +28,9 @@
 
 **First provider:** `UNSELECTED`. Choose one actual adapter for Milestone 1 (e.g., OpenAI or Gemini) and record specific test credentials/capability verification separately. Do not assume the user's provider account supports a particular model.
 
-**Deployment:** Proposed local browser + Python server bound to loopback, with same-origin serving, authenticated local sessions, and authenticated container-to-control-plane links. Record accepted distribution mode and supported operating systems in the ADR sign-off.
+**Deployment:** The owner accepted a local browser application and API on the same IPv4 loopback origin, with authenticated local sessions and authenticated container-to-control-plane identities when introduced. Windows 11 and Ubuntu 24.04 LTS are M1 development/test targets; macOS packaging is deferred until the sequential MVP is stable. See [ADR-001](../adr/ADR-001.md) for the sign-off evidence.
 
-**Credential recovery:** Explicitly acknowledge the documented consequence that losing the unlock secret without offline recovery material requires provider-key re-entry. Record whether optional recovery-material UX is in M1; no silent bypass.
+**Credential recovery:** No exportable recovery material in M1. Losing the unlock secret requires provider credential re-entry; the UI and documentation must make this clear. See [ADR-004](../adr/ADR-004.md).
 
 ## 3. Individual ADR sign-off records
 ## Decision-time vs implementation-time evidence (mandatory)
@@ -38,55 +39,23 @@
 
 **Implementation-time:** Service bootstrap, migrations, E2E, real SQLite concurrency, container-auth integration, backup restoration and QA gate tests run later under the named BE/SEC/FE/QA/REL tasks. Record real command, commit, environment, output location and pass/fail result there. A failed implementation test blocks release and may trigger ADR reconsideration, but does not retroactively fabricate pre-sign-off evidence.
 
-**Sign-off fields:** `decision`, `approver`, `date`, `source_sha256`, `alternatives`, `rationale`, `decision_time_evidence`, `deferred_test_ids`, `implementation_verification_status: not_started`. Agents must not mark ADRs accepted or prefill verification as passed.
+**Sign-off fields:** `decision`, `approver`, `date`, `source_sha256`, `alternatives`, `rationale`, `decision_time_evidence`, `deferred_test_ids`, `implementation_verification_status: not_started`. Agents must not decide on behalf of a human or prefill verification as passed.
 
 ### ADR-001 — Application stack
 
-**Proposed decision:** Python 3.12+, FastAPI/Pydantic v2, SQLAlchemy 2/Alembic, React/TypeScript/Vite, pytest, Playwright.  
-**Alternatives considered:** Single-language TypeScript full stack; Django backend.  
-**Acceptance decision:** `[ ] Accepted  [ ] Rejected  [ ] Superseded`  
-**Approver / date:** `________________ / ________________`  
-**Accepted source revision/hash:** `2e0928b72fd3723d82be02673d5b92013e3e2145418057cf864e6e74341fee08` (replace only if source changes)  
-**Decision rationale / deviations:** `________________________________`  
-**Decision criteria:** Approve framework compatibility/security maintenance and prove localhost same-origin SPA serving.  
-**Implementation-time validation (not a prerequisite to ADR decision):** Service bootstrap; API schema generation; browser E2E smoke.  
-**Evidence links / commit hashes:** `________________________________`
+See the [signed ADR-001 record](../adr/ADR-001.md). The Python proposal is superseded by the accepted TypeScript stack.
 
 ### ADR-002 — Local persistence
 
-**Proposed decision:** SQLite WAL, FK ON, versioned Alembic migrations; single writer/scheduler with transactional claims.  
-**Alternatives considered:** PostgreSQL locally; embedded document store.  
-**Acceptance decision:** `[ ] Accepted  [ ] Rejected  [ ] Superseded`  
-**Approver / date:** `________________ / ________________`  
-**Accepted source revision/hash:** `2e0928b72fd3723d82be02673d5b92013e3e2145418057cf864e6e74341fee08` (replace only if source changes)  
-**Decision rationale / deviations:** `________________________________`  
-**Decision criteria:** Validate writes under real SQLite concurrency, upgrade/downgrade strategy, backup barrier.  
-**Implementation-time validation (not a prerequisite to ADR decision):** Concurrent claim race; migration round-trip; WAL snapshot/restore.  
-**Evidence links / commit hashes:** `________________________________`
+See the [signed ADR-002 record](../adr/ADR-002.md). Drizzle Kit replaces Alembic in the accepted decision.
 
 ### ADR-003 — Local authentication
 
-**Proposed decision:** One-time bootstrap, Argon2id unlock, hashed opaque sessions, SameSite Strict cookies, CSRF, Host/Origin/CSP enforcement.  
-**Alternatives considered:** OS-native auth only; bearer tokens for browser.  
-**Acceptance decision:** `[ ] Accepted  [ ] Rejected  [ ] Superseded`  
-**Approver / date:** `________________ / ________________`  
-**Accepted source revision/hash:** `2e0928b72fd3723d82be02673d5b92013e3e2145418057cf864e6e74341fee08` (replace only if source changes)  
-**Decision rationale / deviations:** `________________________________`  
-**Decision criteria:** Confirm trusted hostnames, HTTP loopback cookie handling, container networking and WebSocket/SSE coverage.  
-**Implementation-time validation (not a prerequisite to ADR decision):** Unauthenticated, CSRF, cross-origin, Host spoof, DNS rebinding, WS negative tests.  
-**Evidence links / commit hashes:** `________________________________`
+See the [signed ADR-003 record](../adr/ADR-003.md).
 
 ### ADR-004 — Credential encryption lifecycle
 
-**Proposed decision:** Random DEK wrapped under Argon2id KEK; AES-256-GCM per-record; rotation and documented loss/re-entry.  
-**Alternatives considered:** OS keyring wrapping; OS credential manager.  
-**Acceptance decision:** `[ ] Accepted  [ ] Rejected  [ ] Superseded`  
-**Approver / date:** `________________ / ________________`  
-**Accepted source revision/hash:** `2e0928b72fd3723d82be02673d5b92013e3e2145418057cf864e6e74341fee08` (replace only if source changes)  
-**Decision rationale / deviations:** `________________________________`  
-**Decision criteria:** Security owner acknowledges password loss semantics and recovery UX; tests verify rotation and back-up.  
-**Implementation-time validation (not a prerequisite to ADR decision):** Ciphertext-only DB/logs; wrong secret fails; rotation; recovery import.  
-**Evidence links / commit hashes:** `________________________________`
+See the [signed ADR-004 record](../adr/ADR-004.md).
 
 ### ADR-005 — Artifact storage
 
@@ -357,7 +326,7 @@ Run the concurrency and WAL suites against actual SQLite connections; mocks are 
 | Order | Package | Depends on | Output gate |
 |---|---|---|---|
 | 1 | ARCH-01 | None | 8 accepted ADR records with approver/date/revision/evidence; first provider and deployment recorded |
-| 2 | BE-01 | ARCH-01 | Alembic migrations, persistence constraints, owner-scoped queries, real-SQLite tests |
+| 2 | BE-01 | ARCH-01 | Drizzle migrations, persistence constraints, owner-scoped queries, real-SQLite tests |
 | 3 | SEC-01 | BE-01 | Bootstrap/session/CSRF/Host/Origin hardening negative suite |
 | 4 | SEC-02 | SEC-01 | Credential encryption, rotation, recovery and decryptability tests |
 | 5 | BE-02 | SEC-02 | Selected provider adapter, typed error classification, fake adapter tests |
@@ -375,17 +344,17 @@ Run the concurrency and WAL suites against actual SQLite connections; mocks are 
 
 Complete this only after actual review:
 
-- [ ] ADR-001 accepted or replaced
-- [ ] ADR-002 accepted or replaced
-- [ ] ADR-003 accepted or replaced
-- [ ] ADR-004 accepted or replaced
+- [x] ADR-001 accepted or replaced
+- [x] ADR-002 accepted or replaced
+- [x] ADR-003 accepted or replaced
+- [x] ADR-004 accepted or replaced
 - [ ] ADR-005 accepted or replaced
 - [ ] ADR-006 accepted or replaced
 - [ ] ADR-007 accepted or replaced
 - [ ] ADR-008 accepted or replaced
 - [ ] First provider selected and validated
-- [ ] Deployment strategy and supported OSes recorded
+- [x] Deployment strategy and supported OSes recorded
 - [ ] Source revision/hash and named approver recorded for each ADR
 - [ ] BE-01 authorized to begin
 
-**Status until completed: ARCH-01 awaiting formal decision; implementation not started.**
+**Status until completed: ARCH-01B decisions and provider selection pending; implementation not started. The recorded decisions take effect on merge; BE-01 remains blocked.**
