@@ -5,10 +5,12 @@ import {
   healthSchema,
 } from "@orbit/contracts";
 
+test.use({ trace: "on" });
+
 test("navigates the demo shell and checks health and fail-closed capabilities", async ({
   page,
   request,
-}) => {
+}, testInfo) => {
   const health = await request.get("http://127.0.0.1:3000/health");
   expect(health.ok()).toBe(true);
   expect(healthSchema.parse(await health.json()).status).toBe("ok");
@@ -33,6 +35,16 @@ test("navigates the demo shell and checks health and fail-closed capabilities", 
   await expect(
     page.getByText("Fake provider: demo / unavailable"),
   ).toBeVisible();
+  const screenshot = testInfo.outputPath("principal-flow.png");
+  await page.screenshot({
+    path: screenshot,
+    fullPage: true,
+    animations: "disabled",
+  });
+  await testInfo.attach("principal-flow", {
+    path: screenshot,
+    contentType: "image/png",
+  });
   for (const name of ["Workspace", "Agents", "Projects", "Settings"]) {
     await page.getByRole("button", { name }).click();
     await expect(

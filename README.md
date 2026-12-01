@@ -68,6 +68,31 @@ pnpm exec playwright install --with-deps chromium
 pnpm test:e2e
 ```
 
+The smoke test requires the preceding build and runs the production web bundle
+through Vite's loopback preview, with desktop and mobile Chromium projects. It
+captures a successful principal-flow screenshot and trace for each project;
+failures retain screenshots, traces and videos. `playwright-report/` and
+`test-results/` contain the local evidence. The capabilities shown in that
+flow are intercepted test data, not a production session or provider.
+
+CI uploads `web-build`, `principal-flow-screenshots`, and
+`playwright-evidence` artifacts, retained for seven days. To inspect the
+downloaded and extracted `web-build` without a checkout, run:
+
+```sh
+python3 -m http.server 4173 --bind 127.0.0.1 --directory /absolute/path/to/extracted/web-build
+```
+
+Open `http://127.0.0.1:4173`. This static-only preview has no API proxy, so
+system status is unavailable and capabilities remain unavailable. For the
+API-backed production preview from a checkout, run these commands in separate
+terminals after `pnpm build`:
+
+```sh
+pnpm --filter @orbit/api start
+pnpm --filter @orbit/web exec vite preview --host 127.0.0.1 --port 5173 --strictPort
+```
+
 The API also runs with `pnpm --filter @orbit/api start`; `PORT` can select its port, but the development proxy uses port 3000. Binding is fixed to IPv4 loopback, and the API accepts only the exact `127.0.0.1:<port>` Host (or `127.0.0.1` for the HTTP default port 80). `/health` is unauthenticated and returns only liveness and version. `/api/v1/capabilities` returns a typed 401 by default: production has no authentication implementation or bypass. Tests inject an in-memory principal into the app factory or mock the browser response; neither is exposed by startup. The fake provider makes no network requests and all provider connections are demo/unavailable. Do not deploy this scaffold as a production service; local sessions, CSRF and the remaining security controls are future work.
 
 ## Important API note
