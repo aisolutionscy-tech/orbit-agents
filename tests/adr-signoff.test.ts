@@ -7,6 +7,8 @@ const ownerComment =
   "https://github.com/aisolutionscy-tech/orbit-agents/issues/4#issuecomment-7318395036";
 const ownerComment005008 =
   "https://github.com/aisolutionscy-tech/orbit-agents/issues/6#issuecomment-7341210502";
+const providerOwnerComment =
+  "https://github.com/aisolutionscy-tech/orbit-agents/issues/6#issuecomment-7341492078";
 const fields = [
   "decision",
   "approver",
@@ -105,7 +107,7 @@ describe("ARCH-01 human decision records", () => {
     ).toBe(false);
   });
 
-  it("registers ADR-005–008 as accepted and keeps the first provider unselected", () => {
+  it("registers ADR-005–008 and the owner-selected first provider", () => {
     const pack = readFileSync(
       "docs/reference/ARCH-01_DECISION_PACK.md",
       "utf8",
@@ -115,8 +117,36 @@ describe("ARCH-01 human decision records", () => {
       expect(row).toContain("| Accepted as recommended |");
       expect(row).toContain(`[ADR-${id}](../adr/ADR-${id}.md)`);
     }
-    expect(pack).toContain("**First provider:** `UNSELECTED`");
-    expect(pack).toContain("- [ ] First provider selected and validated");
-    expect(pack).toContain("- [ ] BE-01 authorized to begin");
+    expect(pack).toContain("**First provider:** `OpenAI API`");
+    expect(pack).toContain(providerOwnerComment);
+    expect(pack).toContain(
+      "- [x] First provider selected and validated at decision time",
+    );
+    expect(pack).toContain(
+      "- [x] BE-01 authorized to begin after this record is reviewed and merged",
+    );
+  });
+
+  it("records the provider decision without claiming live credential verification", () => {
+    const record = readFileSync(
+      "docs/reference/OPENAI_PROVIDER_SELECTION.md",
+      "utf8",
+    );
+    expect(record).toContain(
+      "**decision:** OpenAI API is the first M1 provider adapter.",
+    );
+    expect(record).toContain(
+      "**approver:** Minas Eleftheriou (@aisolutionscy-tech)",
+    );
+    expect(record).toContain("**decision_timestamp:** 2026-12-02T09:47:28Z");
+    expect(record).toContain(sourceHash);
+    expect(record).toContain(providerOwnerComment);
+    expect(record).toContain("USD $5 prepaid only");
+    expect(record).toContain("auto-reload OFF");
+    expect(record).toContain(
+      "**implementation_verification_status:** `not_started`",
+    );
+    expect(record).toContain("no provider call was made");
+    expect(record).not.toMatch(/sk-[A-Za-z0-9_-]{20,}/);
   });
 });

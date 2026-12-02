@@ -41,30 +41,27 @@ describe("ARCH-01B decision-support recommendations", () => {
     },
   );
 
-  it("records the four accepted ADRs while the provider stays pending", () => {
+  it("records the four accepted ADRs and the selected provider", () => {
     expect(ownerDecisions(doc)).toEqual([
       "Accepted",
       "Accepted",
       "Accepted",
       "Accepted",
-      "Pending",
+      "Accepted",
     ]);
   });
 
-  it("detects a premature provider signing", () => {
-    const signed = doc.replace(
-      /(\| Provider choice\s+\|[^|]+\|[^|]+\|)\s*Pending\s*\|/,
-      "$1 Accepted |",
-    );
-    expect(ownerDecisions(signed)[4]).toBe("Accepted");
+  it("detects accepted status only when it is explicit", () => {
     expect(claimsAcceptance("**decision:** Accepted")).toBe(true);
     expect(claimsAcceptance("**status:** Pending")).toBe(false);
   });
 
-  it("does not authorize implementation or name a provider", () => {
-    expect(doc).toContain("Nothing here authorizes BE-01");
-    expect(doc).toContain("First provider: <name>");
-    expect(doc).not.toMatch(/provider selected:/i);
+  it("records the bounded OpenAI decision without embedding credentials", () => {
+    expect(doc).toContain("OpenAI API is the first M1 adapter");
+    expect(doc).toContain("USD $5 prepaid only");
+    expect(doc).toContain("auto-reload OFF");
+    expect(doc).toContain("no model is assumed available");
+    expect(doc).not.toMatch(/sk-[A-Za-z0-9_-]{20,}/);
   });
 
   it("does not modify signed ADR-001–004 status", () => {

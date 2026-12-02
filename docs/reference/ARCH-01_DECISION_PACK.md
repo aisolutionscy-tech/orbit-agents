@@ -5,7 +5,7 @@
 **Source SHA-256:** `2e0928b72fd3723d82be02673d5b92013e3e2145418057cf864e6e74341fee08`  
 **Product baseline:** V2.1 approved and frozen.  
 **Architecture review:** Approved.  
-**Formal ADR status:** ADR-001–008 accepted by the owner; first provider pending. Records take effect on merge.
+**Formal ADR status:** ADR-001–008, deployment and OpenAI API as the first M1 provider accepted by the owner. Records take effect on merge.
 
 **Prepared:** 2026-11-20.
 
@@ -26,7 +26,7 @@
 
 ## 2. Decisions requiring explicit selection
 
-**First provider:** `UNSELECTED`. Choose one actual adapter for Milestone 1 (e.g., OpenAI or Gemini) and record specific test credentials/capability verification separately. Do not assume the user's provider account supports a particular model.
+**First provider:** `OpenAI API`, selected by the owner with a USD $5 prepaid-only budget, auto-reload disabled, a $5 project hard limit and no automatic paid overage. See the [signed provider selection record](OPENAI_PROVIDER_SELECTION.md) and [owner decision](https://github.com/aisolutionscy-tech/orbit-agents/issues/6#issuecomment-7341492078). This decision validates the provider choice against the required adapter contract; credential, model-availability and live capability validation remain implementation-time checks with an owner-supplied key. Do not assume the owner's account supports a particular model.
 
 **Deployment:** The owner accepted a local browser application and API on the same IPv4 loopback origin, with authenticated local sessions and authenticated container-to-control-plane identities when introduced. Windows 11 and Ubuntu 24.04 LTS are M1 development/test targets; macOS packaging is deferred until the sequential MVP is stable. See [ADR-001](../adr/ADR-001.md) for the sign-off evidence.
 
@@ -320,9 +320,9 @@ Complete this only after actual review:
 - [x] ADR-006 accepted or replaced
 - [x] ADR-007 accepted or replaced
 - [x] ADR-008 accepted or replaced
-- [ ] First provider selected and validated
+- [x] First provider selected and validated at decision time
 - [x] Deployment strategy and supported OSes recorded
 - [x] Source revision/hash and named approver recorded for each ADR
-- [ ] BE-01 authorized to begin
+- [x] BE-01 authorized to begin after this record is reviewed and merged
 
-**Status until completed: ARCH-01B provider selection pending (ADR-005–008 accepted); implementation not started. The recorded decisions take effect on merge; BE-01 remains blocked.**
+**Status: ARCH-01B decision work is complete; implementation verification remains not started. The recorded decisions take effect on merge, after which BE-01 is authorized to begin.**
