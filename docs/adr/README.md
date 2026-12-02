@@ -11,7 +11,7 @@ The decision package in `docs/reference/ARCH-01_DECISION_PACK.md` contains eight
 7. [Project source imports](ADR-007.md) — accepted
 8. [Acceptance-test adequacy](ADR-008.md) — accepted
 
-ADR-001–008 and deployment were accepted by the owner; these records take effect when merged. The first provider remains unresolved: the owner's issue #6 comment left it as an unfilled placeholder. Architecture-review approval is not human sign-off. BE-01 remains blocked until the complete ARCH-01 sign-off and provider selection.
+ADR-001–008 and deployment were accepted by the owner. The owner selected OpenAI API as the first M1 provider with a USD $5 prepaid-only budget, auto-reload disabled and no automatic paid overage. See the [provider selection record](../reference/OPENAI_PROVIDER_SELECTION.md). Architecture-review approval is not human sign-off; the linked owner comments are the decision evidence. ARCH-01 is complete and BE-01 may begin after the provider-selection record is independently reviewed and merged.
 
 Each accepted/rejected ADR must record the decision, alternatives, reasoning, approver, GitHub identity, date and referenced source revision/hash. Implementation-time evidence remains separate from decision-time reasoning.
 

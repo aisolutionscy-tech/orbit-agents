@@ -1,9 +1,9 @@
 # ARCH-01B decision-support recommendations (ADR-005–008 and first provider)
 
-**Status:** ADR-005–008 accepted by the owner on 2026-12-02 ([comment](https://github.com/aisolutionscy-tech/orbit-agents/issues/6#issuecomment-7341210502)); first provider and supported OS/deployment still Pending (the comment left them as unfilled placeholders). This document is an AI recommendation, not approval.
-**Approver required:** Minas Eleftheriou (@aisolutionscy-tech), by an owner-authored comment on issue #6.
+**Status:** ADR-005–008 accepted by the owner on 2026-12-02 ([ADR comment](https://github.com/aisolutionscy-tech/orbit-agents/issues/6#issuecomment-7341210502)). The owner then selected OpenAI API with a USD $5 prepaid-only budget and restated the local deployment targets ([provider comment](https://github.com/aisolutionscy-tech/orbit-agents/issues/6#issuecomment-7341492078)).
+**Approver:** Minas Eleftheriou (@aisolutionscy-tech).
 **Source revision:** `2e0928b72fd3723d82be02673d5b92013e3e2145418057cf864e6e74341fee08` (decision pack).
-**Effect:** Nothing here authorizes BE-01 or any other implementation. ADR-001–004 are unchanged.
+**Effect:** The signed provider decision completes ARCH-01 after independent review and merge. ADR-001–004 are unchanged, and implementation verification remains `not_started`.
 
 | ID               | Topic                    | Recommendation status | Owner decision |
 | ---------------- | ------------------------ | --------------------- | -------------- |
@@ -11,7 +11,7 @@
 | ADR-006          | Orchestration protocol   | Recommended           | Accepted       |
 | ADR-007          | ProjectSource imports    | Recommended           | Accepted       |
 | ADR-008          | Acceptance-test adequacy | Recommended           | Accepted       |
-| Provider choice  | First M1 adapter         | Pending               | Pending        |
+| Provider choice  | First M1 adapter         | OpenAI API            | Accepted       |
 
 ## ADR-005 — Artifact storage
 
@@ -62,48 +62,38 @@
 
 ## First provider comparison
 
-Provider terms, quotas, prices and model names change and were **not verified against live provider pages** for this draft. The owner must confirm them before signing. No real credential was used and no provider was called.
+Provider terms, quotas, prices and model names change. This comparison is preserved as decision-time context and must be rechecked during implementation. The owner selected OpenAI API with a fixed prepaid-only budget; no real credential was used and no provider was called during this decision.
 
 **Key distinction:** a consumer chat subscription (for example a ChatGPT, Gemini or Claude consumer plan) is a different product from API access. Consumer plans generally do not include API credit and must not be assumed to. The adapter needs an API key from the provider's developer console, billed separately.
 
 | Option                     | Access needed                    | Credentials                | Cost exposure to confirm                       | Notes                                          |
 | -------------------------- | -------------------------------- | -------------------------- | ---------------------------------------------- | ---------------------------------------------- |
-| OpenAI API                 | Developer account with API key   | User-owned API key         | Pay-as-you-go; confirm any free tier or credit | Structured output support suits typed contracts |
+| OpenAI API                 | Developer account with API key   | User-owned API key         | USD $5 prepaid only; auto-reload off           | Selected; structured output suits typed contracts |
 | Google Gemini API          | Google AI Studio / API key       | User-owned API key         | Free tier exists with limits; confirm paid overage | Free tier may help M1 testing; confirm data-use terms |
 | Anthropic API              | Console account with API key     | User-owned API key         | Pay-as-you-go; confirm any free credit         | Separate from consumer Claude plans             |
 
-**Recommendation:** Pick one by owner confirmation of (1) an existing API key, (2) a spending cap or no-overage setting, and (3) model availability. If the owner has none, prefer the option with a documented free tier and a hard spending limit. This draft does not name a provider, so the choice stays `Pending`.
+**Owner decision:** OpenAI API is the first M1 adapter. The approved budget is USD $5 prepaid only, auto-reload OFF, a $5 project hard limit and no automatic paid overage. Credentials remain owner-supplied at runtime and no model is assumed available before credential validation. See the [signed provider selection record](OPENAI_PROVIDER_SELECTION.md).
 
-**Capability assumptions to verify per chosen provider:** model listing endpoint, JSON/structured output, streaming, per-request usage reporting, rate-limit headers, and a returned model snapshot/version identifier.
+**Capability assumptions to verify for OpenAI:** model listing, JSON/structured output, streaming, per-request usage reporting, rate-limit guidance and a returned model snapshot/version identifier where available.
 
 **Typed failure and retry handling (adapter contract, `normalizeProviderError()`):**
 
-| Normalized type            | Example cause                          | Handling                                           |
-| -------------------------- | -------------------------------------- | -------------------------------------------------- |
-| `auth_invalid`             | 401/403, revoked key                   | No retry; block dependent runs; prompt re-entry    |
-| `rate_limited`             | 429                                    | Bounded backoff honoring retry-after; then fail    |
-| `transient_pre_dispatch`   | Connection failure before request sent | Bounded retry (PROV-01)                            |
-| `outcome_unknown`          | Timeout after dispatch                 | No automatic resend; manual handling (PROV-02)     |
-| `quota_exhausted`          | Billing or quota limit                 | No retry; surface to owner; never accept overage   |
-| `invalid_request`          | Schema or model rejected               | No retry; fail with typed error                    |
+| Normalized type      | Example cause                                      | Handling |
+| -------------------- | -------------------------------------------------- | -------- |
+| `invalid_credential` | Rejected or revoked credential                     | No retry; block dependent runs; require owner re-entry |
+| `permission_denied`  | Model access denied or provider quota/billing block | No retry; block runs; surface owner-controlled remediation; never enable overage |
+| `rate_limited`       | 429 with retry guidance                            | Bounded backoff within attempt and budget limits; then block |
+| `transient_failure`  | Failure known to have occurred before dispatch     | Bounded retry only when `was_dispatched=false` or provider confirms non-acceptance (PROV-01) |
+| `outcome_unknown`    | Timeout or connection loss after possible dispatch | Never resend blindly; reconcile or require owner resolution (PROV-02) |
+
+Quota, credit, project and organization limits map to `permission_denied` with a redacted quota/billing reason. Application schema validation is rejected before dispatch and is not a provider failure; a provider-side unsupported-model rejection maps to `permission_denied`. Normalized errors carry `provider_request_id` when available, `retry_after`, `was_dispatched` and `outcome_known`.
 
 Provider SDK types and raw errors must not leave the adapter.
 
 **Test strategy:** Deterministic fake adapter for all automated tests, with no real provider calls in CI. Any live capability check is a separate, owner-run, manual step with an owner-supplied key and spending cap.
 
-**Supported OS/deployment:** ADR-001–004 and the deployment decision were already accepted by the owner; this document does not change them. The owner should restate the supported OS and deployment target when signing the provider choice.
+**Supported OS/deployment:** Local browser application and same-origin API on IPv4 loopback. Windows 11 and Ubuntu 24.04 LTS are the M1 development/test targets; macOS packaging is deferred.
 
-## Owner decision template
+## Recorded owner decision
 
-Reply on issue #6 with a decision for each item. Anything not explicitly decided stays Pending.
-
-```text
-ADR-005: Accepted | Rejected | Superseded — <rationale/deviation>
-ADR-006: Accepted | Rejected | Superseded — <rationale/deviation>
-ADR-007: Accepted | Rejected | Superseded — <rationale/deviation>
-ADR-008: Accepted | Rejected | Superseded — <rationale/deviation>
-First provider: <name> — API access confirmed, spending cap: <value>
-Supported OS/deployment: <value>
-```
-
-After that comment, a follow-up change records the signed ADR files. BE-01 stays blocked until then.
+The owner approved OpenAI API with a USD $5 prepaid-only budget, auto-reload disabled and no automatic paid overage. Provider credential provisioning and live capability checks remain manual owner-controlled implementation evidence. After this follow-up is independently reviewed and merged, BE-01 may begin.
