@@ -1,16 +1,16 @@
 # ARCH-01B decision-support recommendations (ADR-005–008 and first provider)
 
-**Status:** Pending owner decision. This document is an AI recommendation, not approval.
+**Status:** ADR-005–008 accepted by the owner on 2026-12-02 ([comment](https://github.com/aisolutionscy-tech/orbit-agents/issues/6#issuecomment-7341210502)); first provider and supported OS/deployment still Pending (the comment left them as unfilled placeholders). This document is an AI recommendation, not approval.
 **Approver required:** Minas Eleftheriou (@aisolutionscy-tech), by an owner-authored comment on issue #6.
 **Source revision:** `2e0928b72fd3723d82be02673d5b92013e3e2145418057cf864e6e74341fee08` (decision pack).
 **Effect:** Nothing here authorizes BE-01 or any other implementation. ADR-001–004 are unchanged.
 
 | ID               | Topic                    | Recommendation status | Owner decision |
 | ---------------- | ------------------------ | --------------------- | -------------- |
-| ADR-005          | Artifact storage         | Pending               | Pending        |
-| ADR-006          | Orchestration protocol   | Pending               | Pending        |
-| ADR-007          | ProjectSource imports    | Pending               | Pending        |
-| ADR-008          | Acceptance-test adequacy | Pending               | Pending        |
+| ADR-005          | Artifact storage         | Recommended           | Accepted       |
+| ADR-006          | Orchestration protocol   | Recommended           | Accepted       |
+| ADR-007          | ProjectSource imports    | Recommended           | Accepted       |
+| ADR-008          | Acceptance-test adequacy | Recommended           | Accepted       |
 | Provider choice  | First M1 adapter         | Pending               | Pending        |
 
 ## ADR-005 — Artifact storage

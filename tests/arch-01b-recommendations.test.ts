@@ -41,26 +41,22 @@ describe("ARCH-01B decision-support recommendations", () => {
     },
   );
 
-  it("keeps all four ADRs and the provider choice pending", () => {
+  it("records the four accepted ADRs while the provider stays pending", () => {
     expect(ownerDecisions(doc)).toEqual([
-      "Pending",
-      "Pending",
-      "Pending",
-      "Pending",
+      "Accepted",
+      "Accepted",
+      "Accepted",
+      "Accepted",
       "Pending",
     ]);
-    expect(claimsAcceptance(doc)).toBe(false);
   });
 
-  it("detects a premature acceptance or provider signing", () => {
-    expect(
-      ownerDecisions(
-        doc.replace(
-          "| Pending               | Pending        |",
-          "| Pending | Accepted |",
-        ),
-      ),
-    ).toContain("Accepted");
+  it("detects a premature provider signing", () => {
+    const signed = doc.replace(
+      /(\| Provider choice\s+\|[^|]+\|[^|]+\|)\s*Pending\s*\|/,
+      "$1 Accepted |",
+    );
+    expect(ownerDecisions(signed)[4]).toBe("Accepted");
     expect(claimsAcceptance("**decision:** Accepted")).toBe(true);
     expect(claimsAcceptance("**status:** Pending")).toBe(false);
   });
