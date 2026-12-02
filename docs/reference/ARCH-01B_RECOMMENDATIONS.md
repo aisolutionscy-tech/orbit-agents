@@ -78,14 +78,15 @@ Provider terms, quotas, prices and model names change. This comparison is preser
 
 **Typed failure and retry handling (adapter contract, `normalizeProviderError()`):**
 
-| Normalized type            | Example cause                          | Handling                                           |
-| -------------------------- | -------------------------------------- | -------------------------------------------------- |
-| `auth_invalid`             | 401/403, revoked key                   | No retry; block dependent runs; prompt re-entry    |
-| `rate_limited`             | 429                                    | Bounded backoff honoring retry-after; then fail    |
-| `transient_pre_dispatch`   | Connection failure before request sent | Bounded retry (PROV-01)                            |
-| `outcome_unknown`          | Timeout after dispatch                 | No automatic resend; manual handling (PROV-02)     |
-| `quota_exhausted`          | Billing or quota limit                 | No retry; surface to owner; never accept overage   |
-| `invalid_request`          | Schema or model rejected               | No retry; fail with typed error                    |
+| Normalized type      | Example cause                                      | Handling |
+| -------------------- | -------------------------------------------------- | -------- |
+| `invalid_credential` | Rejected or revoked credential                     | No retry; block dependent runs; require owner re-entry |
+| `permission_denied`  | Model access denied or provider quota/billing block | No retry; block runs; surface owner-controlled remediation; never enable overage |
+| `rate_limited`       | 429 with retry guidance                            | Bounded backoff within attempt and budget limits; then block |
+| `transient_failure`  | Failure known to have occurred before dispatch     | Bounded retry only when `was_dispatched=false` or provider confirms non-acceptance (PROV-01) |
+| `outcome_unknown`    | Timeout or connection loss after possible dispatch | Never resend blindly; reconcile or require owner resolution (PROV-02) |
+
+Quota, credit, project and organization limits map to `permission_denied` with a redacted quota/billing reason. Application schema validation is rejected before dispatch and is not a provider failure; a provider-side unsupported-model rejection maps to `permission_denied`. Normalized errors carry `provider_request_id` when available, `retry_after`, `was_dispatched` and `outcome_known`.
 
 Provider SDK types and raw errors must not leave the adapter.
 
