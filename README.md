@@ -6,7 +6,7 @@ The system is designed around explicit work orders, role-based permissions, vers
 
 ## Current status
 
-**Foundation / pre-alpha.** A reversible TypeScript demo scaffold is available alongside the approved behavioral baseline, architecture decision package, UI prototype and implementation backlog. The owner accepted [ADR-001–008](docs/adr/README.md), the local deployment selection and OpenAI API as the first M1 provider. ARCH-01 is complete and BE-01 may begin, but provider credentials and implementation verification remain outstanding. This scaffold is not a working multi-agent platform.
+**Foundation / pre-alpha.** A reversible TypeScript demo scaffold is available alongside the approved behavioral baseline, architecture decision package, UI prototype and implementation backlog. The owner accepted [ADR-001–008](docs/adr/README.md), the local deployment selection and OpenAI API as the first M1 provider. ARCH-01 becomes complete, and BE-01 may begin, only after the provider-selection record is independently reviewed and merged; provider credentials and implementation verification remain outstanding. This scaffold is not a working multi-agent platform.
 
 Nothing in this repository should be represented as a working multi-agent platform until the corresponding acceptance tests pass.
 
