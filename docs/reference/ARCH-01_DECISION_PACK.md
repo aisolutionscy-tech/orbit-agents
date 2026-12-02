@@ -5,7 +5,7 @@
 **Source SHA-256:** `2e0928b72fd3723d82be02673d5b92013e3e2145418057cf864e6e74341fee08`  
 **Product baseline:** V2.1 approved and frozen.  
 **Architecture review:** Approved.  
-**Formal ADR status:** ADR-001–004 accepted by the owner; ADR-005–008 pending. Records take effect on merge.
+**Formal ADR status:** ADR-001–008 accepted by the owner; first provider pending. Records take effect on merge.
 
 **Prepared:** 2026-11-20.
 
@@ -19,10 +19,10 @@
 | ADR-002 | Local persistence | Adapted to Drizzle Kit | Accepted as recommended | Minas Eleftheriou (@aisolutionscy-tech) | 2026-12-01 | [ADR-002](../adr/ADR-002.md) |
 | ADR-003 | Local authentication | Proposed | Accepted as recommended | Minas Eleftheriou (@aisolutionscy-tech) | 2026-12-01 | [ADR-003](../adr/ADR-003.md) |
 | ADR-004 | Credential encryption lifecycle | Proposed | Accepted as recommended | Minas Eleftheriou (@aisolutionscy-tech) | 2026-12-01 | [ADR-004](../adr/ADR-004.md) |
-| ADR-005 | Artifact storage | Proposed | Pending | — | — | Pending |
-| ADR-006 | Orchestration protocol | Proposed | Pending | — | — | Pending |
-| ADR-007 | ProjectSource imports | Proposed | Pending | — | — | Pending |
-| ADR-008 | Acceptance-test adequacy | Proposed | Pending | — | — | Pending |
+| ADR-005 | Artifact storage | Proposed | Accepted as recommended | Minas Eleftheriou (@aisolutionscy-tech) | 2026-12-02 | [ADR-005](../adr/ADR-005.md) |
+| ADR-006 | Orchestration protocol | Proposed | Accepted as recommended | Minas Eleftheriou (@aisolutionscy-tech) | 2026-12-02 | [ADR-006](../adr/ADR-006.md) |
+| ADR-007 | ProjectSource imports | Proposed | Accepted as recommended | Minas Eleftheriou (@aisolutionscy-tech) | 2026-12-02 | [ADR-007](../adr/ADR-007.md) |
+| ADR-008 | Acceptance-test adequacy | Proposed | Accepted as recommended | Minas Eleftheriou (@aisolutionscy-tech) | 2026-12-02 | [ADR-008](../adr/ADR-008.md) |
 
 ## 2. Decisions requiring explicit selection
 
@@ -59,51 +59,19 @@ See the [signed ADR-004 record](../adr/ADR-004.md).
 
 ### ADR-005 — Artifact storage
 
-**Proposed decision:** Immutable SHA-256 blob store, atomic fsync/rename, metadata in SQLite.  
-**Alternatives considered:** All artifacts in SQLite; object store.  
-**Acceptance decision:** `[ ] Accepted  [ ] Rejected  [ ] Superseded`  
-**Approver / date:** `________________ / ________________`  
-**Accepted source revision/hash:** `2e0928b72fd3723d82be02673d5b92013e3e2145418057cf864e6e74341fee08` (replace only if source changes)  
-**Decision rationale / deviations:** `________________________________`  
-**Decision criteria:** Approve crash consistency, garbage collection barrier and coordinated backup.  
-**Implementation-time validation (not a prerequisite to ADR decision):** Hash mismatch quarantine; no unreferenced references; restore all blobs.  
-**Evidence links / commit hashes:** `________________________________`
+See the [signed ADR-005 record](../adr/ADR-005.md).
 
 ### ADR-006 — Orchestration protocol
 
-**Proposed decision:** Deterministic scheduler, persistent tasks/leases/attempts, owner-approved immutable work orders, typed provider failures, backend gate evaluator.  
-**Alternatives considered:** Event-sourced external queue; in-memory scheduling.  
-**Acceptance decision:** `[ ] Accepted  [ ] Rejected  [ ] Superseded`  
-**Approver / date:** `________________ / ________________`  
-**Accepted source revision/hash:** `2e0928b72fd3723d82be02673d5b92013e3e2145418057cf864e6e74341fee08` (replace only if source changes)  
-**Decision rationale / deviations:** `________________________________`  
-**Decision criteria:** Confirm two state dimensions, review commit ordering, exact spec_review gate and unknown-outcome manual handling.  
-**Implementation-time validation (not a prerequisite to ADR decision):** Duplicate run; stale approval; crash between reviewer commit and gate; timeout post-dispatch.  
-**Evidence links / commit hashes:** `________________________________`
+See the [signed ADR-006 record](../adr/ADR-006.md).
 
 ### ADR-007 — ProjectSource imports
 
-**Proposed decision:** M1 blank projects only with immutable empty-tree root hash; schema anticipates future imports.  
-**Alternatives considered:** Directory import in M1; ZIP import in M1.  
-**Acceptance decision:** `[ ] Accepted  [ ] Rejected  [ ] Superseded`  
-**Approver / date:** `________________ / ________________`  
-**Accepted source revision/hash:** `2e0928b72fd3723d82be02673d5b92013e3e2145418057cf864e6e74341fee08` (replace only if source changes)  
-**Decision rationale / deviations:** `________________________________`  
-**Decision criteria:** Confirm blank-only M1 scope and defer filesystem import safety to M2.  
-**Implementation-time validation (not a prerequisite to ADR decision):** Blank root hash stable; attempts at unsupported import methods rejected.  
-**Evidence links / commit hashes:** `________________________________`
+See the [signed ADR-007 record](../adr/ADR-007.md).
 
 ### ADR-008 — Acceptance-test adequacy
 
-**Proposed decision:** RequirementTestMapping schema ready in M1; substantive behavioral/negative assertions enforced for M2 QA.  
-**Alternatives considered:** Evidence only at runner level; manual review only.  
-**Acceptance decision:** `[ ] Accepted  [ ] Rejected  [ ] Superseded`  
-**Approver / date:** `________________ / ________________`  
-**Accepted source revision/hash:** `2e0928b72fd3723d82be02673d5b92013e3e2145418057cf864e6e74341fee08` (replace only if source changes)  
-**Decision rationale / deviations:** `________________________________`  
-**Decision criteria:** Confirm M1 scope limited to schema/policy tests and M2 QA gate expectations.  
-**Implementation-time validation (not a prerequisite to ADR decision):** Coverage metadata tests; behavioral criteria require meaningful assertion evidence in M2.  
-**Evidence links / commit hashes:** `________________________________`
+See the [signed ADR-008 record](../adr/ADR-008.md).
 
 ## 4. BE-01 executable persistence contract (implementation proposal; validate during ADR sign-off)
 
@@ -348,13 +316,13 @@ Complete this only after actual review:
 - [x] ADR-002 accepted or replaced
 - [x] ADR-003 accepted or replaced
 - [x] ADR-004 accepted or replaced
-- [ ] ADR-005 accepted or replaced
-- [ ] ADR-006 accepted or replaced
-- [ ] ADR-007 accepted or replaced
-- [ ] ADR-008 accepted or replaced
+- [x] ADR-005 accepted or replaced
+- [x] ADR-006 accepted or replaced
+- [x] ADR-007 accepted or replaced
+- [x] ADR-008 accepted or replaced
 - [ ] First provider selected and validated
 - [x] Deployment strategy and supported OSes recorded
-- [ ] Source revision/hash and named approver recorded for each ADR
+- [x] Source revision/hash and named approver recorded for each ADR
 - [ ] BE-01 authorized to begin
 
-**Status until completed: ARCH-01B decisions and provider selection pending; implementation not started. The recorded decisions take effect on merge; BE-01 remains blocked.**
+**Status until completed: ARCH-01B provider selection pending (ADR-005–008 accepted); implementation not started. The recorded decisions take effect on merge; BE-01 remains blocked.**

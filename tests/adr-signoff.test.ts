@@ -1,10 +1,12 @@
-import { readFileSync, readdirSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 const sourceHash =
   "2e0928b72fd3723d82be02673d5b92013e3e2145418057cf864e6e74341fee08";
 const ownerComment =
   "https://github.com/aisolutionscy-tech/orbit-agents/issues/4#issuecomment-7318395036";
+const ownerComment005008 =
+  "https://github.com/aisolutionscy-tech/orbit-agents/issues/6#issuecomment-7341210502";
 const fields = [
   "decision",
   "approver",
@@ -25,19 +27,13 @@ function missingFields(record: string): string[] {
   );
 }
 
-function pendingRow(register: string, id: string): boolean {
-  const row = register.split("\n").find((line) => line.startsWith(`| ${id} |`));
-  const cells = row?.split("|").map((cell) => cell.trim());
-  return cells?.[3] === "Proposed" && cells[4] === "Pending";
-}
-
 function declaresAcceptance(record: string): boolean {
   return /(?:\*\*)?(?:acceptance\s+decision|decision|status)(?:\*\*)?:\s*(?:\*\*)?\s*`?(?:\[[xX]\]\s*)?accepted\b/i.test(
     record,
   );
 }
 
-describe("ARCH-01A human decision records", () => {
+describe("ARCH-01 human decision records", () => {
   it.each(["001", "002", "003", "004"])(
     "records complete, attributable ADR-%s sign-off without claiming verification",
     (id) => {
@@ -51,6 +47,25 @@ describe("ARCH-01A human decision records", () => {
       expect(record).toContain("**decision_timestamp:** 2026-12-01T16:53:03Z");
       expect(record).toContain(sourceHash);
       expect(record).toContain(ownerComment);
+      expect(record).toContain(
+        "**implementation_verification_status:** `not_started`",
+      );
+    },
+  );
+
+  it.each(["005", "006", "007", "008"])(
+    "records complete, attributable ADR-%s sign-off from the issue #6 owner comment",
+    (id) => {
+      const record = readFileSync(`docs/adr/ADR-${id}.md`, "utf8");
+      expect(missingFields(record)).toEqual([]);
+      expect(record).toContain("**decision:** Accepted as recommended");
+      expect(record).toContain(
+        "**approver:** Minas Eleftheriou (@aisolutionscy-tech)",
+      );
+      expect(record).toContain("**date:** 2026-12-02");
+      expect(record).toContain("**decision_timestamp:** 2026-12-02T09:37:03Z");
+      expect(record).toContain(sourceHash);
+      expect(record).toContain(ownerComment005008);
       expect(record).toContain(
         "**implementation_verification_status:** `not_started`",
       );
@@ -90,43 +105,18 @@ describe("ARCH-01A human decision records", () => {
     ).toBe(false);
   });
 
-  it.each(["005", "006", "007", "008"])(
-    "keeps ADR-%s pending in the register and unsigned templates",
-    (id) => {
-      const pack = readFileSync(
-        "docs/reference/ARCH-01_DECISION_PACK.md",
-        "utf8",
-      );
-      expect(pendingRow(pack, `ADR-${id}`)).toBe(true);
-      expect(
-        pendingRow(
-          pack.replace(`| ADR-${id} |`, `| ADR-${id} |`.replace(id, "999")),
-          `ADR-${id}`,
-        ),
-      ).toBe(false);
-      const row = pack
-        .split("\n")
-        .find((line) => line.startsWith(`| ADR-${id} |`));
-      expect(
-        pendingRow(
-          pack.replace(row!, row!.replace("| Pending |", "| Accepted |")),
-          `ADR-${id}`,
-        ),
-      ).toBe(false);
-      const section = pack
-        .split(`### ADR-${id} —`)[1]
-        ?.split("\n### ADR-")[0]
-        ?.split("\n## 4.")[0];
-      expect(section).toContain(
-        "**Acceptance decision:** `[ ] Accepted  [ ] Rejected  [ ] Superseded`",
-      );
-      for (const file of readdirSync("docs/adr").filter((name) =>
-        new RegExp(`^ADR-${id}(?:[.-]|$)`, "i").test(name),
-      )) {
-        expect(
-          declaresAcceptance(readFileSync(`docs/adr/${file}`, "utf8")),
-        ).toBe(false);
-      }
-    },
-  );
+  it("registers ADR-005–008 as accepted and keeps the first provider unselected", () => {
+    const pack = readFileSync(
+      "docs/reference/ARCH-01_DECISION_PACK.md",
+      "utf8",
+    );
+    for (const id of ["005", "006", "007", "008"]) {
+      const row = pack.split("\n").find((l) => l.startsWith(`| ADR-${id} |`));
+      expect(row).toContain("| Accepted as recommended |");
+      expect(row).toContain(`[ADR-${id}](../adr/ADR-${id}.md)`);
+    }
+    expect(pack).toContain("**First provider:** `UNSELECTED`");
+    expect(pack).toContain("- [ ] First provider selected and validated");
+    expect(pack).toContain("- [ ] BE-01 authorized to begin");
+  });
 });
