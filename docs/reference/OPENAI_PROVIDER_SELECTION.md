@@ -34,12 +34,13 @@ Official API documentation supports the decision-time feasibility assessment for
 
 | Normalized type | Example | Required handling |
 |---|---|---|
-| `auth_invalid` | Rejected or revoked key | No retry; disable dependent workers; require owner re-entry |
-| `rate_limited` | HTTP 429 with retry guidance | Bounded backoff; then fail visibly |
-| `transient_pre_dispatch` | Connection failure before dispatch | Bounded retry under `PROV-01` |
-| `outcome_unknown` | Timeout after dispatch | No automatic resend; manual handling under `PROV-02` |
-| `quota_exhausted` | Credit, project or organization limit | No retry; block runs; never enable overage automatically |
-| `invalid_request` | Unsupported model or rejected schema | No retry; return a typed actionable error |
+| `invalid_credential` | Rejected or revoked key | No retry; disable dependent workers; require owner re-entry |
+| `permission_denied` | Model access denied or provider quota/billing block | No retry; block runs; surface an actionable owner-controlled remediation; never enable overage automatically |
+| `rate_limited` | HTTP 429 with retry guidance | Bounded backoff within attempt and budget limits; then block visibly |
+| `transient_failure` | Connection failure known to have occurred before dispatch | Bounded retry under `PROV-01` only when `was_dispatched=false` or the provider confirms non-acceptance |
+| `outcome_unknown` | Timeout or connection loss after possible dispatch | No automatic resend; reconcile by provider request ID or require manual handling under `PROV-02` |
+
+Credit, project and organization limits normalize to `permission_denied` with a redacted quota/billing reason. Application schema validation is a pre-dispatch validation error outside the provider failure taxonomy; a provider-side unsupported-model rejection normalizes to `permission_denied`. Every adapter error includes the baseline dispatch metadata: `provider_request_id` when available, `retry_after`, `was_dispatched` and `outcome_known`.
 
 ## Verification plan
 
