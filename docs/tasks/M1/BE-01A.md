@@ -10,7 +10,7 @@
 
 ## Objective
 
-Create FastAPI app structure, settings validation, test/testdata separation, health endpoint and versioned API error envelope.
+Create the Fastify app structure selected by ADR-001, typed settings validation, test/testdata separation, health endpoint and versioned API error envelope. The older FastAPI wording is superseded by the signed TypeScript stack decision.
 
 ## Exact deliverable
 
@@ -39,7 +39,7 @@ App starts locally; package lock/dependency constraints and typed config present
 ## Required test cases
 
 - Positive: main user/service flow works and matches schema.
-- Negative/edge: pytest bootstrap/invalid config; no public host binding by default.
+- Negative/edge: Vitest bootstrap/invalid config; no public host binding by default.
 - Regression: no previously accepted lifecycle transitions, role permissions or IDs are silently changed.
 
 ## Suggested implementation steps
@@ -71,3 +71,4 @@ reviewer_decision: pending
 ```
 
 **Done condition:** Acceptance criteria and required test cases pass, documentation is updated, and the reviewer records approval. Timebox pressure does not justify skipping negative tests. Split the task again if it exceeds one implementation block.
+
