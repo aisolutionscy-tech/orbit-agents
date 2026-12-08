@@ -13,4 +13,6 @@ These rules apply to every coding agent and human contributor.
 9. Run formatting, lint, typecheck, unit/integration tests, build and relevant E2E checks before handoff.
 10. Report exact commands, changed files, failures, risks and reviewer decisions. Never invent passing evidence.
 
+Owner pre-authorization and working modes are defined in `docs/GOVERNANCE.md`. They never relax rules 3 and 8.
+
 If requirements conflict, stop and document the conflict rather than weakening a security or completion gate.
